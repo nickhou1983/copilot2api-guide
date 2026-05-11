@@ -1,0 +1,27 @@
+services:
+  copilot2api:
+    # 使用官方镜像（推荐）
+    image: ghcr.io/whtsky/copilot2api:latest
+    # 从源码构建则注释上面的 image，取消下面的 build 注释
+    # build:
+    #   context: .
+    #   dockerfile: Dockerfile
+    container_name: copilot2api
+    ports:
+      - "127.0.0.1:7777:7777"
+    volumes:
+      - copilot2api-config:/root/.config/copilot2api
+    environment:
+      - COPILOT2API_HOST=0.0.0.0
+      - COPILOT2API_PORT=7777
+      # - COPILOT2API_DEBUG=true
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:7777/v1/models"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  copilot2api-config:
